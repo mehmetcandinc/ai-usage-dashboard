@@ -11,3 +11,7 @@
 | 2026-11-19 | Cevap süresi (latency) şimdilik yok | Amaç maliyet; Claude Code kayıtlarında süre yok; ham süre çıktı uzunluğuna bağlı ve gürültülü. Proje 2'de tokens/sec olarak dönebilir |
 | 2026-11-19 | Mock veri tohumlu (seeded) rastgele | Her yenilemede aynı veri: grafikler sabit, testler tekrarlanabilir |
 | 2026-11-24 | React Router declarative mod (`<BrowserRouter>`) | En sade kullanım; veri yüklemeyi 1.8 adımında TanStack Query yapacak, router loader gerekmiyor |
+| 2026-11-24 | Fiyat B+: yedek tabloyla aç, canlı LiteLLM fiyatı geçerliyse değiştir | İnternet/dosya sorununda panel çalışır; fiyatın kaynağı ekranda yazar |
+| 2026-11-24 | Önbelleğe yazma token'ı 5 dk / 1 saat olarak ayrı tutulur | Gerçek Claude Code verisinde bu alan olmadan maliyetin yaklaşık %39'u görünmüyordu |
+| 2026-11-24 | Bilinmeyen fiyat/sonuç 0 sayılmaz, eksik önceki dönemle yüzde verilmez | Yanlış sayı göstermek, sayı göstermemekten kötü |
+| 2026-11-24 | Vitest 1.9'dan 1.4'e çekildi | Hesapların tutarlılığı kabul kriteri; kanıtı test |

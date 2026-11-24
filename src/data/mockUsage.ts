@@ -40,7 +40,7 @@ export type MockOptions = {
 }
 
 export function generateMockUsage(options: MockOptions = {}): UsageRecord[] {
-  const { days = 30, callsPerDay = 40, seed = 42, endDate = new Date() } = options
+  const { days = 60, callsPerDay = 40, seed = 42, endDate = new Date() } = options
   const random = createRandom(seed)
   const between = (min: number, max: number) => Math.round(min + random() * (max - min))
 
@@ -62,6 +62,9 @@ export function generateMockUsage(options: MockOptions = {}): UsageRecord[] {
       const totalInput = between(...range.input)
       // Girdinin %0-60'ı önbellekten gelsin
       const cachedTokens = Math.round(totalInput * random() * 0.6)
+      // Önbelleğe yazma ücreti yalnız Anthropic'te var; yarısı 5 dk, yarısı 1 saatlik olsun
+      const cacheWrite = m.provider === 'anthropic' ? Math.round((totalInput - cachedTokens) * random() * 0.5) : 0
+      const isOneHour = random() < 0.5
 
       records.push({
         id: `mock-${d}-${i}`,
@@ -69,10 +72,12 @@ export function generateMockUsage(options: MockOptions = {}): UsageRecord[] {
         provider: m.provider,
         model: m.model,
         tier: m.tier,
-        inputTokens: totalInput - cachedTokens,
+        inputTokens: totalInput - cachedTokens - cacheWrite,
         // Hatalı çağrıda model cevap üretmez
         outputTokens: isError ? 0 : between(...range.output),
         cachedTokens,
+        cacheWrite5mTokens: isOneHour ? 0 : cacheWrite,
+        cacheWrite1hTokens: isOneHour ? cacheWrite : 0,
         status: isError ? 'error' : 'success',
         source: 'mock',
       })
