@@ -3,7 +3,7 @@
 LLM API çağrılarını izleyen panel: istek sayısı, token, maliyet, model dağılımı, hata oranı, kademe karşılaştırması ("aynı token'lar başka modelde ne tutardı").
 
 ## Teknoloji
-React 19 + TypeScript + Vite 8 + Tailwind CSS v4. Sonraki adımlarda: React Router, Recharts, Zustand, TanStack Query/Table, Vitest.
+React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + React Router. Sonraki adımlarda: Recharts, Zustand, TanStack Query/Table, Vitest.
 
 ## Çalışma kuralları
 - İş takibi GitHub Projects panosunda ("AI Usage Dashboard"). Her adım bir issue; commit mesajında `Closes #N`.
