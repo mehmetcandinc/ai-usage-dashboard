@@ -15,3 +15,6 @@
 | 2026-11-24 | Önbelleğe yazma token'ı 5 dk / 1 saat olarak ayrı tutulur | Gerçek Claude Code verisinde bu alan olmadan maliyetin yaklaşık %39'u görünmüyordu |
 | 2026-11-24 | Bilinmeyen fiyat/sonuç 0 sayılmaz, eksik önceki dönemle yüzde verilmez | Yanlış sayı göstermek, sayı göstermemekten kötü |
 | 2026-11-24 | Vitest 1.9'dan 1.4'e çekildi | Hesapların tutarlılığı kabul kriteri; kanıtı test |
+| 2026-11-27 | Gerçek veri aktarımı: tarayıcıda `.claude/projects` klasörü seçilir, ayrıştırma sayfa içinde (betik + JSON değil) | Sayfa yalnız seçilen klasörü görür; akış 6 → 3 adım. Önce tarayıcı izin veriyor mu diye deneme yapılır, olmazsa dosya yöntemine dönülür |
+| 2026-11-27 | "Neden bu panel?" metni: sitede örnek veri ekranında 3 madde + README'de karşılaştırma tablosu | İtiraza ("yapay zekâya sorarım") görünür cevap; yalnız çalışan özellik yazılır |
+| 2026-11-27 | Claude Code saklama süresi (`cleanupPeriodDays`) 30 günde bırakıldı | Panel veriyi biriktirir; gerekirse Claude bildirir, onaysız değiştirilmez |

@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Panelden indirilen kullanım yedekleri (kişisel veri)
+ai-usage-yedek-*.json

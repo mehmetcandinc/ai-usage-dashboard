@@ -1,16 +1,14 @@
 import { useMemo } from 'react'
+import DataSourcePanel from '../components/DataSourcePanel'
 import KpiCard from '../components/KpiCard'
 import { FALLBACK_DATE } from '../data/fallbackPrices'
-import { generateMockUsage } from '../data/mockUsage'
 import { usePrices } from '../hooks/usePrices'
+import { useUsageData } from '../hooks/useUsageData'
 import { buildKpiReport } from '../lib/kpi'
 import type { Provider } from '../types/usage'
 
-// 1.4b'de gerçek Claude Code verisi de buradan bağlanacak
 const now = new Date()
-const records = generateMockUsage({ endDate: now })
 const periodStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
-const models = [...new Set(records.map((r) => r.model))]
 
 const usd = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'USD' })
 const compact = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 })
@@ -33,10 +31,15 @@ const priceLabel = {
 }
 
 function OverviewPage() {
+  const data = useUsageData()
+  const { records } = data
+  // Model listesi yalnız içerik değişince yenilenir; yoksa fiyat her çizimde yeniden çekilirdi
+  const modelsKey = [...new Set(records.map((r) => r.model))].sort().join(',')
+  const models = useMemo(() => modelsKey.split(','), [modelsKey])
   const { prices, source } = usePrices(models)
   const { current, providers, previous, change } = useMemo(
     () => buildKpiReport(records, prices, now),
-    [prices],
+    [records, prices],
   )
 
   const noChange = previous === null ? '— yeterli veri yok' : '— karşılaştırılamıyor'
@@ -46,12 +49,7 @@ function OverviewPage() {
   return (
     <>
       <h1 className="text-2xl font-bold">Genel Bakış</h1>
-      <p
-        role="note"
-        className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200"
-      >
-        <strong>⚠ Örnek veri:</strong> Bu sayılar gerçek kullanım değildir.
-      </p>
+      <DataSourcePanel data={data} />
       <p className="mt-4 text-sm text-slate-300">
         Son 30 gün ({dateRange.formatRange(periodStart, now)}) · {providers.length} sağlayıcı,{' '}
         {models.length} model
