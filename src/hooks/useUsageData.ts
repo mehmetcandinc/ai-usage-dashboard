@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { generateMockUsage } from '../data/mockUsage'
 import { parseClaudeCodeTexts } from '../lib/claudeCode'
+import { importError } from '../lib/importCheck'
 import {
   hasRememberedFolder,
   jsonlFromInput,
@@ -42,12 +43,15 @@ export function useUsageData() {
       try {
         const files = await getFiles()
         if (!files) return
-        if (files.length === 0) {
-          setError('Bu klasörde .jsonl dosyası yok. ".claude\\projects" klasörünü seçtiğinden emin ol.')
+        const parsed = files.length === 0 ? [] : parseClaudeCodeTexts(await readTexts(files))
+        // Yanlış klasörde boş veri kaydedilmez; yoksa örnek veri kaybolur ve KPI'lar sessizce 0 olur
+        const problem = importError(files.length, parsed.length)
+        if (problem) {
+          setError(problem)
           return
         }
         const before = stored?.records.length ?? 0
-        const next = await saveImport(parseClaudeCodeTexts(await readTexts(files)), new Date())
+        const next = await saveImport(parsed, new Date())
         setStored(next)
         setRemembered(await hasRememberedFolder())
         setLastResult({ files: files.length, added: next.records.length - before, total: next.records.length })
@@ -61,11 +65,20 @@ export function useUsageData() {
     [stored],
   )
 
+  // Silme sürerken busy: aktarım düğmeleri kilitlenir; aktarım sürerken de silme düğmeleri kilitli (DataSourcePanel)
   const clear = useCallback(async () => {
-    await clearUsage()
-    setStored(undefined)
-    setRemembered(false)
-    setLastResult(null)
+    setBusy(true)
+    setError(null)
+    try {
+      await clearUsage()
+      setStored(undefined)
+      setRemembered(false)
+      setLastResult(null)
+    } catch {
+      setError('Veri silinemedi.')
+    } finally {
+      setBusy(false)
+    }
   }, [])
 
   const records: UsageRecord[] = stored ? stored.records : mockRecords

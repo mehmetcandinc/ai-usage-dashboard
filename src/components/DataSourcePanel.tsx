@@ -124,6 +124,7 @@ function DataSourcePanel({ data }: Props) {
                 <span className="text-red-300">Tüm aktarılan veri silinsin mi?</span>
                 <button
                   className={`${button} border-red-700 text-red-200`}
+                  disabled={data.busy}
                   onClick={() => data.clear().then(() => setConfirmClear(false))}
                 >
                   Evet, sil
@@ -133,7 +134,7 @@ function DataSourcePanel({ data }: Props) {
                 </button>
               </>
             ) : (
-              <button className={button} onClick={() => setConfirmClear(true)}>
+              <button className={button} disabled={data.busy} onClick={() => setConfirmClear(true)}>
                 Verimi kaldır
               </button>
             )}

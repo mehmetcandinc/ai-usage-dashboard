@@ -2,8 +2,25 @@ import { describe, expect, test } from 'vitest'
 import { FALLBACK_PRICES } from '../data/fallbackPrices'
 import { generateMockUsage } from '../data/mockUsage'
 import type { UsageRecord } from '../types/usage'
-import { buildKpiReport, dedupeRecords, relativeChange } from './kpi'
+import { buildKpiReport, dedupeRecords, relativeChange, reportTime } from './kpi'
 import { makeRecord } from './testRecord'
+
+describe('reportTime (Yenile sonrası "şu an")', () => {
+  test('sayfa açıldıktan sonra gelen çağrı, yenileyince KPI\'ya girer', () => {
+    const openedAt = new Date('2026-11-27T10:00:00.000Z') // sayfa 10:00'da açıldı
+    const records = [
+      makeRecord({ id: 'eski', timestamp: '2026-11-27T09:00:00.000Z' }),
+      makeRecord({ id: 'yeni', timestamp: '2026-11-27T11:00:00.000Z' }), // açıldıktan sonra
+    ]
+    const lastImportAt = '2026-11-27T12:00:00.000Z' // 12:00'de Yenile'ye basıldı
+    const r = buildKpiReport(records, FALLBACK_PRICES, reportTime(lastImportAt, openedAt))
+    expect(r.current.requests).toBe(2)
+  })
+  test('aktarım yoksa (örnek veri) sayfanın açıldığı an kullanılır', () => {
+    const openedAt = new Date('2026-11-27T10:00:00.000Z')
+    expect(reportTime(null, openedAt)).toEqual(openedAt)
+  })
+})
 
 const now = new Date('2026-11-30T00:00:00.000Z')
 const daysAgo = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString()
@@ -26,6 +43,21 @@ describe('relativeChange', () => {
   test('artış', () => expect(relativeChange(125, 100)).toBe(0.25))
   test('düşüş', () => expect(relativeChange(50, 100)).toBe(-0.5))
   test('önceki 0 ise null', () => expect(relativeChange(5, 0)).toBeNull())
+})
+
+describe('model sayısı (dönemde kullanılan farklı model)', () => {
+  test('yalnız son 30 günün modelleri sayılır, tekrar eden model bir kez', () => {
+    const r = report([
+      makeRecord({ id: 'a', model: 'claude-opus-5-5', timestamp: daysAgo(1) }),
+      makeRecord({ id: 'b', model: 'claude-opus-5-5', timestamp: daysAgo(2) }),
+      makeRecord({ id: 'c', model: 'gpt-5', timestamp: daysAgo(3) }),
+      makeRecord({ id: 'd', model: 'gemini-3-pro', timestamp: daysAgo(45) }), // önceki dönem
+    ])
+    expect(r.current.models).toBe(2)
+  })
+  test('kayıt yoksa 0 model', () => {
+    expect(report([]).current.models).toBe(0)
+  })
 })
 
 describe('buildKpiReport', () => {

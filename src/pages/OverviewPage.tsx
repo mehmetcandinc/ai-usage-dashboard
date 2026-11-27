@@ -4,11 +4,12 @@ import KpiCard from '../components/KpiCard'
 import { FALLBACK_DATE } from '../data/fallbackPrices'
 import { usePrices } from '../hooks/usePrices'
 import { useUsageData } from '../hooks/useUsageData'
-import { buildKpiReport } from '../lib/kpi'
+import { buildKpiReport, reportTime } from '../lib/kpi'
 import type { Provider } from '../types/usage'
 
-const now = new Date()
-const periodStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+/** Sayfanın açıldığı an; Yenile sonrası "şu an" reportTime ile ileri alınır */
+const openedAt = new Date()
+const DAY_MS = 24 * 60 * 60 * 1000
 
 const usd = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'USD' })
 const compact = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 })
@@ -33,13 +34,16 @@ const priceLabel = {
 function OverviewPage() {
   const data = useUsageData()
   const { records } = data
+  const now = useMemo(() => reportTime(data.lastImportAt, openedAt), [data.lastImportAt])
+  const periodStart = new Date(now.getTime() - 30 * DAY_MS)
   // Model listesi yalnız içerik değişince yenilenir; yoksa fiyat her çizimde yeniden çekilirdi
   const modelsKey = [...new Set(records.map((r) => r.model))].sort().join(',')
-  const models = useMemo(() => modelsKey.split(','), [modelsKey])
+  // Fiyat listesi tüm modelleri içerir (önceki dönem de fiyatlanır); ekrandaki sayı current.models'tan gelir
+  const models = useMemo(() => (modelsKey === '' ? [] : modelsKey.split(',')), [modelsKey])
   const { prices, source } = usePrices(models)
   const { current, providers, previous, change } = useMemo(
     () => buildKpiReport(records, prices, now),
-    [records, prices],
+    [records, prices, now],
   )
 
   const noChange = previous === null ? '— yeterli veri yok' : '— karşılaştırılamıyor'
@@ -52,7 +56,7 @@ function OverviewPage() {
       <DataSourcePanel data={data} />
       <p className="mt-4 text-sm text-slate-300">
         Son 30 gün ({dateRange.formatRange(periodStart, now)}) · {providers.length} sağlayıcı,{' '}
-        {models.length} model
+        {current.models} model
       </p>
       <p className="mt-1 text-xs text-slate-400">Fiyat: {priceLabel[source]}</p>
 

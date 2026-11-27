@@ -10,6 +10,8 @@ export type PeriodSummary = {
   unpricedModels: string[]
   tokens: { input: number; output: number; cache: number; total: number }
   requests: number
+  /** Bu dönemde kullanılan farklı model sayısı */
+  models: number
   /** Sonucu bilinen çağrılar içinde hata oranı (0-1); hiçbiri bilinmiyorsa null */
   errorRate: number | null
 }
@@ -71,6 +73,7 @@ function summarize(records: readonly UsageRecord[], prices: PriceTable): PeriodS
     unpricedModels: [...unpricedModels],
     tokens,
     requests: records.length,
+    models: new Set(records.map((r) => r.model)).size,
     errorRate: known === 0 ? null : errors / known,
   }
 }
@@ -85,6 +88,15 @@ function summarizeByProvider(records: readonly UsageRecord[], prices: PriceTable
       ),
     }))
     .sort((a, b) => b.summary.cost - a.summary.cost)
+}
+
+/**
+ * Raporun "şu an"ı: son aktarım sayfa açıldıktan sonraysa o an, değilse sayfanın açıldığı an.
+ * Sabit bir "şu an" kullanılsaydı Yenile ile gelen yeni çağrılar KPI'lara girmezdi.
+ */
+export function reportTime(lastImportAt: string | null, openedAt: Date): Date {
+  if (lastImportAt === null) return openedAt
+  return new Date(Math.max(Date.parse(lastImportAt), openedAt.getTime()))
 }
 
 /** Son `days` gün ile ondan önceki `days` günü karşılaştırır. */
